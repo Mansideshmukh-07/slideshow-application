@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frameflow</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ══ AUTH ══════════════════════════════════════════════════════════════════ -->
+<div id="screen-auth" class="screen active">
+  <div class="auth-split">
+
+    <!-- Left: visual panel -->
+    <div class="auth-visual">
+      <div class="auth-visual-inner">
+        <div class="av-logo">◈ Frameflow</div>
+        <div class="av-headline">
+          <span>Your images.</span>
+          <span class="av-italic">Your story.</span>
+        </div>
+        <div class="av-grid">
+          <div class="av-card av-card--tall" style="background:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80') center/cover"></div>
+          <div class="av-card" style="background:url('https://images.unsplash.com/photo-1501854140801-50d01698950b?w=400&q=80') center/cover"></div>
+          <div class="av-card" style="background:url('https://images.unsplash.com/photo-1518098268026-4e89f1a2cd8e?w=400&q=80') center/cover"></div>
+          <div class="av-card av-card--wide" style="background:url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&q=80') center/cover"></div>
+        </div>
+        <p class="av-sub">Build beautiful slideshows from your personal image library. Save, arrange, replay.</p>
+      </div>
+    </div>
+
+    <!-- Right: form panel -->
+    <div class="auth-form-panel">
+      <div class="auth-form-inner">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-tab="login">Log in</button>
+          <button class="auth-tab" data-tab="signup">Sign up</button>
+        </div>
+
+        <div id="tab-login" class="auth-form">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="loginEmail" placeholder="you@example.com" class="auth-input">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" class="auth-input">
+          </div>
+          <button id="loginBtn" class="btn-auth">Log in →</button>
+          <p class="auth-error hidden" id="loginError"></p>
+        </div>
+
+        <div id="tab-signup" class="auth-form hidden">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="signupUsername" placeholder="yourname" class="auth-input">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="signupEmail" placeholder="you@example.com" class="auth-input">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="signupPassword" placeholder="min 6 characters" class="auth-input">
+          </div>
+          <button id="signupBtn" class="btn-auth">Create account →</button>
+          <p class="auth-error hidden" id="signupError"></p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ IMAGE LIBRARY ═════════════════════════════════════════════════════════ -->
+<div id="screen-upload" class="screen hidden">
+  <header class="top-bar">
+    <span class="logo">◈ Frameflow</span>
+    <div class="top-actions">
+      <span id="userLabel" class="user-label"></span>
+      <button id="openLibraryBtn"       class="btn-ghost">☰ Slideshows</button>
+      <button id="openCustomizationBtn" class="btn-ghost">⊹ My Layouts</button>
+      <button id="logoutBtn"            class="btn-ghost">↩ Logout</button>
+    </div>
+  </header>
+
+  <div class="screen-inner">
+  <!-- Add this Modal inside your #screen-upload div -->
+<div id="sectionModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-icon"></div>
+    <h3>Organize your images</h3>
+    <p>Which section should these images be added to?</p>
+    
+    <div class="form-group" style="margin: 20px 0; text-align: left;">
+      <label style="display:block; margin-bottom:5px; font-weight:600;">Choose Existing Section:</label>
+      <select id="modalSectionSelect" class="auth-input">
+        <option value="All Images">All Images (Default)</option>
+      </select>
+      
+      <div style="margin-top: 20px;">
+        <label style="display:block; margin-bottom:5px; font-weight:600;">Or Create New Section:</label>
+        <input type="text" id="newSectionInput" placeholder="e.g. Vacation 2026" class="auth-input">
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button id="confirmUploadBtn" class="btn-primary">Confirm & Add</button>
+      <button id="cancelUploadBtn" class="btn-ghost btn-muted">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add this Filter Bar just above your #gridDiv -->
+<div id="sectionFilterBar" class="section-tabs">
+  <button class="section-tab active" data-filter="All Images">All Images</button>
+</div>
+    <div class="screen-title-row">
+      <div>
+        <h2>Image Library</h2>
+        <p class="screen-sub">Select images to build a slideshow, or upload new ones</p>
+      </div>
+      <div class="title-actions">
+        <button class="btn-ghost" id="customizeBtn">⊹ Customize</button>
+        <button class="btn-ghost" id="uploadNewBtn">⊕ Upload new</button>
+        <input type="file" id="imageInput" multiple accept="image/*" hidden>
+        <button id="loadImagesBtn" class="btn-primary">Use selected →</button>
+      </div>
+    </div>
+    <div id="selectionCount" class="sel-count"></div>
+
+    <div class="upload-zone" id="uploadZone">
+      <div class="upload-prompt" id="uploadPrompt">
+        <div class="up-icon">◫</div>
+        <p class="up-title">Drop images here</p>
+        <p class="up-sub">or <button class="link-btn" onclick="document.getElementById('imageInput').click()">browse your files</button> to upload</p>
+      </div>
+      <div id="gridDiv" class="grid"></div>
+    </div>
+  </div>
+
+  <div id="customizeActions" class="customize-bar hidden">
+    <span class="customize-hint">◎ Drag to move · corner ◢ to resize</span>
+    <button id="applyCustomizeBtn"  class="btn-sm">✓ Save Customization</button>
+    <button id="saveCustomizeBtn"   class="btn-sm btn-save-layout">↑ Save Layout</button>
+    <button id="cancelCustomizeBtn" class="btn-sm btn-cancel">✕ Cancel</button>
+  </div>
+
+  <div id="customizePopup" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-icon">⊹</div>
+      <h3>Customize Layout</h3>
+      <p>Arrange buttons your way. Your layouts are saved to your account.</p>
+      <div class="modal-actions">
+        <button id="startCustomizeBtn"    class="btn-primary">⊹ Start Customizing</button>
+        <button id="loadCustomizationBtn" class="btn-ghost">↓ Load Customization</button>
+        <button id="loadDefaultBtn"       class="btn-ghost">↺ Load Default</button>
+        <button id="maybeLaterBtn"        class="btn-ghost btn-muted">Maybe Later</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load Customization Modal — list of all saved layouts -->
+  <div id="loadCustomizationModal" class="modal-overlay hidden">
+    <div class="modal-box modal-box--wide">
+      <div class="modal-icon">↓</div>
+      <h3>Your Saved Layouts</h3>
+      <p>Select a layout to apply. The active one is highlighted.</p>
+      <div id="customizationList" class="cust-list">
+        <p class="empty-msg">No layouts saved yet.</p>
+      </div>
+      <div class="modal-actions" style="margin-top:16px">
+        <button id="closeLoadCustomizationBtn" class="btn-ghost">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ARRANGE ═══════════════════════════════════════════════════════════════ -->
+<div id="screen-arrange" class="screen hidden">
+  <header class="top-bar">
+    <button id="backBtn" class="btn-ghost">← Back</button>
+    <span class="logo">◈ Frameflow</span>
+    <div class="top-actions">
+      <input type="text" id="slideshowName" placeholder="Untitled slideshow" class="name-input">
+      <button id="saveToServerBtn" class="btn-primary">↑ Save</button>
+    </div>
+  </header>
+
+  <div class="arrange-layout">
+    <aside class="image-pool">
+      <p class="pool-label">◧ Selected images</p>
+      <p class="pool-hint">Drag into slides →</p>
+      <div id="selectedImages" class="drag-container"></div>
+    </aside>
+    <main class="stage">
+      <div class="stage-controls">
+        <label>Number of slides</label>
+        <input type="number" id="tableSizeInput" value="3" min="1" max="20">
+        <button id="generateTableBtn" class="btn-sm">↺ Regenerate</button>
+      </div>
+      <div id="tableDiv" class="table-container"></div>
+    </main>
+  </div>
+
+  <div class="playback-bar">
+    <label>Delay (ms)</label>
+    <input type="number" id="delayInput" value="1000" min="100" step="100" class="delay-input">
+    <button id="createSlideshowBtn" class="btn-primary">▶ Play Slideshow</button>
+  </div>
+
+  <div id="slideContainer" class="slide-container hidden">
+    <button id="stopSlideshowBtn" class="stop-btn">✕ Stop</button>
+  </div>
+</div>
+
+<!-- ══ SLIDESHOW LIBRARY PANEL ═══════════════════════════════════════════════ -->
+<div id="libraryPanel" class="side-panel hidden">
+  <div class="panel-header">
+    <span>☰ My Slideshows</span>
+    <button id="closeLibraryBtn" class="btn-icon">✕</button>
+  </div>
+  <div id="libraryList" class="panel-body">
+    <p class="empty-msg">No slideshows saved yet.</p>
+  </div>
+</div>
+
+<!-- ══ CUSTOMIZATION PANEL ═══════════════════════════════════════════════════ -->
+<div id="customizationPanel" class="side-panel hidden">
+  <div class="panel-header">
+    <span>⊹ My Layout</span>
+    <button id="closeCustomizationBtn" class="btn-icon">✕</button>
+  </div>
+  <div class="panel-body">
+    <p class="cust-desc">Your button layout is tied to your account and applied automatically on every login.</p>
+    <div id="customizationPreview" class="cust-preview">
+      <p class="empty-msg">No layout saved yet.</p>
+    </div>
+    <div class="cust-actions">
+      <button id="loadSavedLayoutBtn" class="btn-primary">↓ Apply Saved Layout</button>
+      <button id="resetLayoutBtn"     class="btn-ghost btn-danger-ghost">↺ Reset to Default</button>
+    </div>
+  </div>
+</div>
+
+<div id="libraryOverlay"       class="overlay hidden"></div>
+<div id="customizationOverlay" class="overlay hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
